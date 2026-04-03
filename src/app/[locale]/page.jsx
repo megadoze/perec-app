@@ -11,7 +11,7 @@ export async function generateMetadata({ params }) {
   const t = await getTranslations({ locale });
 
   const baseUrl = "https://perec.news";
-  const canonical = locale === "ru" ? `${baseUrl}` : `${baseUrl}/en`;
+  const canonical = locale === "ru" ? baseUrl : `${baseUrl}/en`;
 
   return {
     title: t("metaTitle"),
@@ -22,8 +22,9 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical,
       languages: {
-        ru: `${baseUrl}`,
+        ru: baseUrl,
         en: `${baseUrl}/en`,
+        "x-default": baseUrl,
       },
     },
     openGraph: {

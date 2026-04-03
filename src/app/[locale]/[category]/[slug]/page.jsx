@@ -7,6 +7,12 @@ import MediaLayout from "@/components/mediaLayout";
 
 const SITE_URL = "https://perec.news";
 
+const getArticleUrl = (locale, category, slug) => {
+  return locale === "ru"
+    ? `${SITE_URL}/${category}/${slug}`
+    : `${SITE_URL}/${locale}/${category}/${slug}`;
+};
+
 export async function generateMetadata({ params }) {
   const { slug, locale } = await params;
 
@@ -17,7 +23,6 @@ export async function generateMetadata({ params }) {
   }
 
   const messages = await getMessages(locale);
-  const subTitleDesc = messages.metaTwitterDescription;
   const siteName = messages.metaTitle;
 
   const snapshot = await get(child(ref(db), `news/${id}`));
@@ -36,21 +41,26 @@ export async function generateMetadata({ params }) {
   }
 
   const t = news.translations?.[locale];
-  if (!t)
+  if (!t) {
     return {
       title: emptyNews[locale],
       robots: { index: false, follow: false },
     };
+  }
 
   const title = t.seoTitle || t.title;
   const description = t.seoDescription || t.subTitle;
-  const url = `${SITE_URL}/${locale}/${news.category}/${news.translations[locale].slug}`;
+
+  const url = getArticleUrl(locale, news.category, t.slug);
+
   const ruUrl = news.translations?.ru?.slug
-    ? `${SITE_URL}/ru/${news.category}/${news.translations.ru.slug}`
+    ? getArticleUrl("ru", news.category, news.translations.ru.slug)
     : undefined;
+
   const enUrl = news.translations?.en?.slug
-    ? `${SITE_URL}/en/${news.category}/${news.translations.en.slug}`
+    ? getArticleUrl("en", news.category, news.translations.en.slug)
     : undefined;
+
   const image =
     news.images?.[0]?.type === "video"
       ? news.images?.[0]?.poster
@@ -61,11 +71,11 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: {
-      canonical: url, // каноникал = текущая локаль
+      canonical: url,
       languages: {
         ...(ruUrl ? { ru: ruUrl } : {}),
         ...(enUrl ? { en: enUrl } : {}),
-        ...(enUrl ? { "x-default": enUrl } : {}),
+        ...(ruUrl ? { "x-default": ruUrl } : {}),
       },
     },
     openGraph: {
@@ -99,7 +109,6 @@ export default async function NewsPage({ params }) {
   const { slug, locale } = await params;
   const id = slug?.split("-").at(-1);
 
-  // 🔒 Защита от недопустимого ID
   if (!id || /[.#$\[\]]/.test(id)) {
     return { title: "Not found" };
   }
@@ -151,7 +160,7 @@ export default async function NewsPage({ params }) {
     headline:
       data.translations[locale].seoTitle || data.translations[locale].title,
     image: [
-      news.images?.[0]?.type === "video"
+      data.images?.[0]?.type === "video"
         ? data.images?.[0]?.poster
         : data.images?.[0]?.url ||
           "https://firebasestorage.googleapis.com/v0/b/perec-news.firebasestorage.app/o/public%2Fpublic_perec.webp?alt=media",
@@ -172,7 +181,11 @@ export default async function NewsPage({ params }) {
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://perec.news/${locale}/${data.category}/${data.translations[locale].slug}`,
+      "@id": getArticleUrl(
+        locale,
+        data.category,
+        data.translations[locale].slug,
+      ),
     },
   };
 

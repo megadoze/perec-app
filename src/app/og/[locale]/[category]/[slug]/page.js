@@ -3,18 +3,23 @@ import { db, ref, get, child } from "@/lib/firebase";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+const getArticleUrl = (locale, category, slug) =>
+  locale === "ru"
+    ? `https://perec.news/${category}/${slug}`
+    : `https://perec.news/${locale}/${category}/${slug}`;
+
 export default async function OGPage({ params }) {
   const { locale, category, slug } = params;
   const id = slug?.split("-").at(-1);
-  const canonicalUrl = `https://perec.news/${locale}/${category}/${slug}`;
+  const canonicalUrl = getArticleUrl(locale, category, slug);
 
-  if (!id) return notFoundHtml(canonicalUrl);
+  if (!id) return notFoundHtml(canonicalUrl, locale);
 
   const snapshot = await get(child(ref(db), `news/${id}`));
   const news = snapshot.val();
 
   if (!news || !news.translations?.[locale]) {
-    return notFoundHtml(canonicalUrl);
+    return notFoundHtml(canonicalUrl, locale);
   }
 
   const t = news.translations[locale];
@@ -22,6 +27,7 @@ export default async function OGPage({ params }) {
   const description =
     t.subTitle ||
     "Острая, сатирическая и немного странная новость от PEREC.news";
+
   const image =
     news.images?.[0]?.type === "video"
       ? news.images?.[0]?.poster
@@ -42,6 +48,7 @@ export default async function OGPage({ params }) {
         <meta property="og:site_name" content="PEREC.news" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
+
         {news.images?.[0]?.type === "video" && news.images?.[0]?.url && (
           <>
             <meta property="og:video" content={news.images[0].url} />
@@ -50,6 +57,7 @@ export default async function OGPage({ params }) {
             <meta property="og:video:height" content="1280" />
           </>
         )}
+
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
@@ -57,22 +65,31 @@ export default async function OGPage({ params }) {
         <meta httpEquiv="refresh" content={`2;url=${canonicalUrl}`} />
       </head>
       <body>
-        <p>Перенаправляем...</p>
+        <p>{locale === "ru" ? "Перенаправляем..." : "Redirecting..."}</p>
       </body>
     </html>
   );
 }
 
-function notFoundHtml(redirectUrl) {
+function notFoundHtml(redirectUrl, locale = "ru") {
+  const isRu = locale === "ru";
+
   return (
-    <html>
+    <html lang={locale}>
       <head>
-        <title>Новость не найдена</title>
+        <title>{isRu ? "Новость не найдена" : "News not found"}</title>
         <meta name="robots" content="noindex, nofollow" />
-        <meta property="og:title" content="Новость не найдена" />
+        <meta
+          property="og:title"
+          content={isRu ? "Новость не найдена" : "News not found"}
+        />
         <meta
           property="og:description"
-          content="Запрашиваемая новость недоступна"
+          content={
+            isRu
+              ? "Запрашиваемая новость недоступна"
+              : "The requested article is unavailable"
+          }
         />
         <meta
           property="og:image"
@@ -83,7 +100,11 @@ function notFoundHtml(redirectUrl) {
         <meta httpEquiv="refresh" content={`2;url=${redirectUrl}`} />
       </head>
       <body>
-        <p>Новость не найдена. Перенаправляем...</p>
+        <p>
+          {isRu
+            ? "Новость не найдена. Перенаправляем..."
+            : "News not found. Redirecting..."}
+        </p>
       </body>
     </html>
   );

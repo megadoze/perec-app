@@ -18,6 +18,8 @@ export async function generateMetadata({ params }) {
   const baseUrl = "https://perec.news";
   const path = locale === "ru" ? `/${category}` : `/${locale}/${category}`;
   const canonical = `${baseUrl}${path}`;
+  const ruUrl = `${baseUrl}/${category}`;
+  const enUrl = `${baseUrl}/en/${category}`;
 
   return {
     title: name,
@@ -25,8 +27,9 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical,
       languages: {
-        ru: `${baseUrl}/${category}`,
-        en: `${baseUrl}/en/${category}`,
+        ru: ruUrl,
+        en: enUrl,
+        "x-default": ruUrl,
       },
     },
     openGraph: {
@@ -34,7 +37,7 @@ export async function generateMetadata({ params }) {
       description,
       url: canonical,
       siteName: ogSiteName,
-      type: "article",
+      type: "website",
       images: [
         {
           url: "https://firebasestorage.googleapis.com/v0/b/perec-news.firebasestorage.app/o/public%2Fpublic_perec.webp?alt=media",
