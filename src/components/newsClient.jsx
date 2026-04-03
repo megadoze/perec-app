@@ -21,6 +21,8 @@ export default function NewsContent({
 
   const t = data.translations[locale];
 
+  const localePrefix = locale === "ru" ? "" : `/${locale}`;
+
   if (!t?.title?.trim() || !t?.content?.trim()) {
     console.log("❌ [NewsContent] empty title or content:", t);
     return notFound();
@@ -142,7 +144,7 @@ export default function NewsContent({
       </article>
       <TelegramBannerClient />
       <div className="my-8 border-t border-neutral-100 dark:border-gray-800"></div>
-      <Link href={`/${locale}/${data.category}`}>
+      <Link href={`${localePrefix}/${data.category}`}>
         <h3 className=" font-narrow font-normal text-2xl mb-5">
           {moreNews[locale]}{" "}
           <span className=" text-red-600">{categoryName}</span>

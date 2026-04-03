@@ -13,6 +13,8 @@ export default function ClientHome({
   locale,
   t,
 }) {
+  const localePrefix = locale === "ru" ? "" : `/${locale}`;
+
   return (
     <>
       <h1 className="sr-only">
@@ -23,32 +25,31 @@ export default function ClientHome({
 
       <div className="my-6 border-t border-neutral-100 dark:border-gray-800" />
       <h2 className="font-narrow text-2xl pb-6 text-red-600 dark:text-red-500">
-        <Link href={`/${locale}/politics`}>{t.politics}</Link>
+        <Link href={`${localePrefix}/politics`}>{t.politics}</Link>
       </h2>
-
       <LazyCategoryFourH news={politics} withText locale={locale} />
 
       <div className="my-6 border-t border-neutral-100 dark:border-gray-800" />
       <h2 className="font-narrow text-2xl pb-6 text-red-600 dark:text-red-500">
-        <Link href={`/${locale}/economics`}>{t.economics}</Link>
+        <Link href={`${localePrefix}/economics`}>{t.economics}</Link>
       </h2>
       <LazyCategoryFourH news={economics} withPhoto withText locale={locale} />
 
       <div className="my-6 border-t border-neutral-100 dark:border-gray-800" />
       <h2 className="font-narrow text-2xl pb-6 text-red-600 dark:text-red-500">
-        <Link href={`/${locale}/life`}>{t.life}</Link>
+        <Link href={`${localePrefix}/life`}>{t.life}</Link>
       </h2>
       <LazyCategorySix news={life} withPhoto withText locale={locale} />
 
       <div className="my-6 border-t border-neutral-100 dark:border-gray-800" />
       <h2 className="font-narrow text-2xl pb-6 text-red-600 dark:text-red-500">
-        <Link href={`/${locale}/culture`}>{t.culture}</Link>
+        <Link href={`${localePrefix}/culture`}>{t.culture}</Link>
       </h2>
       <LazyCategorySixV news={culture} locale={locale} />
 
       <div className="my-6 border-t border-neutral-100 dark:border-gray-800" />
       <h2 className="font-narrow text-2xl pb-6 text-red-600 dark:text-red-500">
-        <Link href={`/${locale}/media`}>{t.media}</Link>
+        <Link href={`${localePrefix}/media`}>{t.media}</Link>
       </h2>
       <LazyCategoryMediaFour news={media} withPhoto locale={locale} />
     </>

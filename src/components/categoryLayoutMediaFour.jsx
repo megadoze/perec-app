@@ -15,14 +15,19 @@ export default function CategoryLayoutMediaFour({
 
   if (!news?.length) return <p>{emptyNews[locale]}</p>;
 
+  const localePrefix = locale === "ru" ? "" : `/${locale}`;
+
   return (
     <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
       {news.map((item, idx) => {
-        const imageUrl = item.images[0].url || "";
-        const isVideo = item.images[0].type === "video";
-        const posterUrl = item.images[0].poster;
+        const firstImage = item?.images?.[0];
+        const imageUrl = firstImage?.url || "";
+        const isVideo = firstImage?.type === "video";
+        const posterUrl = firstImage?.poster;
 
-        const title = item.translations?.[locale]?.title || "Без заголовка";
+        const translation = item?.translations?.[locale];
+        const title = translation?.title || "Без заголовка";
+        const slug = translation?.slug;
 
         return (
           <div
@@ -32,6 +37,7 @@ export default function CategoryLayoutMediaFour({
             <article className="relative">
               {withPhoto &&
                 imageUrl &&
+                slug &&
                 (isVideo ? (
                   <VideoWithIcon
                     imageUrl={imageUrl}
@@ -40,9 +46,7 @@ export default function CategoryLayoutMediaFour({
                     locale={locale}
                   />
                 ) : (
-                  <Link
-                    href={`/${locale}/media/${item.translations[locale].slug}`}
-                  >
+                  <Link href={`${localePrefix}/media/${slug}`}>
                     <div className="relative w-full">
                       <img
                         src={imageUrl}
@@ -54,7 +58,7 @@ export default function CategoryLayoutMediaFour({
                         style={{ display: "flex" }}
                       >
                         <h2 className="text-2xl font-narrow tracking-wide text-white">
-                          {item.translations[locale].title}
+                          {title}
                         </h2>
                       </div>
                     </div>

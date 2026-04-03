@@ -10,11 +10,13 @@ export default function Footer() {
   const locale = useLocale();
   const t = useTranslations("footer");
 
+  const localePrefix = locale === "ru" ? "" : `/${locale}`;
+
   const links = [
-    { href: `/${locale}/about`, label: t("about") },
-    { href: `/${locale}/authors`, label: t("authors") },
-    { href: `/${locale}/ads`, label: t("ads") },
-    { href: `/${locale}/contacts`, label: t("contacts") },
+    { href: `${localePrefix}/about`, label: t("about") },
+    { href: `${localePrefix}/authors`, label: t("authors") },
+    { href: `${localePrefix}/ads`, label: t("ads") },
+    { href: `${localePrefix}/contacts`, label: t("contacts") },
   ];
 
   const normalizePath = (path) => path.replace(/\/$/, "");
@@ -31,6 +33,7 @@ export default function Footer() {
           {links.map((link) => {
             const isActive =
               normalizePath(pathname) === normalizePath(link.href);
+
             return (
               <Link
                 key={link.href}
@@ -44,6 +47,7 @@ export default function Footer() {
             );
           })}
         </div>
+
         <div className="flex gap-6">
           <Link
             href="https://www.facebook.com/profile.php?id=61576829492064"
@@ -53,6 +57,7 @@ export default function Footer() {
           >
             <FaFacebook className="text-red-600 text-3xl transition-transform duration-500 ease-in-out hover:text-red-500" />
           </Link>
+
           <Link
             href={telegramUrl[locale]}
             target="_blank"

@@ -10,19 +10,26 @@ export async function generateMetadata({ params }) {
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
+  const baseUrl = "https://perec.news";
+  const canonical = locale === "ru" ? `${baseUrl}` : `${baseUrl}/en`;
+
   return {
     title: t("metaTitle"),
     description: t("metaDescription"),
     verification: {
-      google: "8LTXtEFH_48BWqVY1lWd-DfTpWijIm_wmUzw5ME260s", // ✅
+      google: "8LTXtEFH_48BWqVY1lWd-DfTpWijIm_wmUzw5ME260s",
     },
     alternates: {
-      canonical: `https://perec.news/${locale}`, // ✅ canonical
+      canonical,
+      languages: {
+        ru: `${baseUrl}`,
+        en: `${baseUrl}/en`,
+      },
     },
     openGraph: {
       title: t("metaTitle"),
       description: t("metaDescription"),
-      url: `https://perec.news/${locale}`,
+      url: canonical,
       siteName: t("metaTitle"),
       images: [
         {

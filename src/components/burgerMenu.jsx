@@ -9,11 +9,24 @@ import LanguageSwitcher from "./langSwitch";
 export default function BurgerMenu() {
   const pathname = usePathname();
   const locale = useLocale();
-  const t = useTranslations("categoryName"); // 👈 перевод категорий
+  const t = useTranslations("categoryName");
   const [opened, setOpened] = useState(false);
 
-  const parts = pathname.split("/");
-  const category = parts[2] || null;
+  const localePrefix = locale === "ru" ? "" : `/${locale}`;
+
+  const normalizedPath =
+    pathname === "/en"
+      ? "/"
+      : pathname.startsWith("/en/")
+        ? pathname.replace("/en", "")
+        : pathname === "/ru"
+          ? "/"
+          : pathname.startsWith("/ru/")
+            ? pathname.replace("/ru", "")
+            : pathname;
+
+  const parts = normalizedPath.split("/").filter(Boolean);
+  const category = parts[0] || null;
 
   useEffect(() => {
     document.body.style.overflow = opened ? "hidden" : "";
@@ -21,6 +34,8 @@ export default function BurgerMenu() {
       document.body.style.overflow = "";
     };
   }, [opened]);
+
+  const closeMenu = () => setOpened(false);
 
   return (
     <>
@@ -39,7 +54,7 @@ export default function BurgerMenu() {
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
         }`}
-        onClick={() => setOpened(false)}
+        onClick={closeMenu}
       >
         <div
           className={`transition-all duration-300 transform ${
@@ -50,7 +65,7 @@ export default function BurgerMenu() {
           <div className="relative">
             <button
               className="absolute top-0 right-0 text-xl text-zinc-600 dark:text-white"
-              onClick={() => setOpened(false)}
+              onClick={closeMenu}
               aria-label="Закрыть меню"
             >
               ✕
@@ -58,8 +73,8 @@ export default function BurgerMenu() {
 
             <nav className="flex flex-col gap-4 text-lg pt-10 font-light">
               <Link
-                href={`/${locale}`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/`}
+                onClick={closeMenu}
                 className={
                   category === null
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"
@@ -68,9 +83,10 @@ export default function BurgerMenu() {
               >
                 {t("home") || "Главная"}
               </Link>
+
               <Link
-                href={`/${locale}/politics`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/politics`}
+                onClick={closeMenu}
                 className={
                   category === "politics"
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"
@@ -79,9 +95,10 @@ export default function BurgerMenu() {
               >
                 {t("politics")}
               </Link>
+
               <Link
-                href={`/${locale}/economics`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/economics`}
+                onClick={closeMenu}
                 className={
                   category === "economics"
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"
@@ -90,9 +107,10 @@ export default function BurgerMenu() {
               >
                 {t("economics")}
               </Link>
+
               <Link
-                href={`/${locale}/life`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/life`}
+                onClick={closeMenu}
                 className={
                   category === "life"
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"
@@ -101,9 +119,10 @@ export default function BurgerMenu() {
               >
                 {t("life")}
               </Link>
+
               <Link
-                href={`/${locale}/culture`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/culture`}
+                onClick={closeMenu}
                 className={
                   category === "culture"
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"
@@ -112,9 +131,10 @@ export default function BurgerMenu() {
               >
                 {t("culture")}
               </Link>
+
               <Link
-                href={`/${locale}/bezkupur`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/bezkupur`}
+                onClick={closeMenu}
                 className={
                   category === "bezkupur"
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"
@@ -123,9 +143,10 @@ export default function BurgerMenu() {
               >
                 {t("bezkupur")}
               </Link>
+
               <Link
-                href={`/${locale}/podcasts`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/podcasts`}
+                onClick={closeMenu}
                 className={
                   category === "podcasts"
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"
@@ -134,9 +155,10 @@ export default function BurgerMenu() {
               >
                 {t("podcasts")}
               </Link>
+
               <Link
-                href={`/${locale}/media`}
-                onClick={() => setOpened(false)}
+                href={`${localePrefix}/media`}
+                onClick={closeMenu}
                 className={
                   category === "media"
                     ? "underline underline-offset-[6px] decoration-red-500 decoration-2"

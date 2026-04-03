@@ -12,6 +12,13 @@ const categories = [
 ];
 const staticPages = ["about", "ads", "contacts", "podcasts"];
 
+const localizedPath = (locale, path = "") => {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return locale === "ru"
+    ? `${siteUrl}${normalizedPath}`
+    : `${siteUrl}/${locale}${normalizedPath}`;
+};
+
 export async function getMainSitemap() {
   const snapshot = await get(child(ref(db), "news"));
   const newsData = snapshot.exists() ? snapshot.val() : {};
@@ -29,12 +36,14 @@ export async function getMainSitemap() {
     if (!category) return;
 
     const lastmod = new Date(
-      item.updatedAt || item.publishedAt || item.createdAt
+      item.updatedAt || item.publishedAt || item.createdAt,
     ).toISOString();
 
     if (ru?.slug) {
-      const ruUrl = `${siteUrl}/ru/${category}/${ru.slug}`;
-      const enUrl = en?.slug ? `${siteUrl}/en/${category}/${en.slug}` : ruUrl;
+      const ruUrl = localizedPath("ru", `/${category}/${ru.slug}`);
+      const enUrl = en?.slug
+        ? localizedPath("en", `/${category}/${en.slug}`)
+        : ruUrl;
 
       urls.push({
         loc: ruUrl,
@@ -50,15 +59,17 @@ export async function getMainSitemap() {
     }
 
     if (en?.slug) {
-      const enUrl = `${siteUrl}/en/${category}/${en.slug}`;
-      const ruUrl = ru?.slug ? `${siteUrl}/ru/${category}/${ru.slug}` : enUrl;
+      const enUrl = localizedPath("en", `/${category}/${en.slug}`);
+      const ruUrl = ru?.slug
+        ? localizedPath("ru", `/${category}/${ru.slug}`)
+        : enUrl;
 
       urls.push({
         loc: enUrl,
         alternates: [
           { hreflang: "en", href: enUrl },
           ...(ru?.slug ? [{ hreflang: "ru", href: ruUrl }] : []),
-          { hreflang: "x-default", href: enUrl },
+          { hreflang: "x-default", href: ruUrl },
         ],
         lastmod,
         changefreq: "daily",
@@ -67,11 +78,17 @@ export async function getMainSitemap() {
     }
   });
 
-  // Категории и статические страницы (без hreflang)
+  // Категории и статические страницы
   for (const locale of locales) {
     categories.forEach((cat) => {
+      const loc = localizedPath(locale, `/${cat}`);
       urls.push({
-        loc: `${siteUrl}/${locale}/${cat}`,
+        loc,
+        alternates: [
+          { hreflang: "ru", href: localizedPath("ru", `/${cat}`) },
+          { hreflang: "en", href: localizedPath("en", `/${cat}`) },
+          { hreflang: "x-default", href: localizedPath("ru", `/${cat}`) },
+        ],
         lastmod: now,
         changefreq: "monthly",
         priority: "0.3",
@@ -79,8 +96,14 @@ export async function getMainSitemap() {
     });
 
     staticPages.forEach((page) => {
+      const loc = localizedPath(locale, `/${page}`);
       urls.push({
-        loc: `${siteUrl}/${locale}/${page}`,
+        loc,
+        alternates: [
+          { hreflang: "ru", href: localizedPath("ru", `/${page}`) },
+          { hreflang: "en", href: localizedPath("en", `/${page}`) },
+          { hreflang: "x-default", href: localizedPath("ru", `/${page}`) },
+        ],
         lastmod: now,
         changefreq: "monthly",
         priority: "0.3",
@@ -98,10 +121,11 @@ export async function getMainSitemap() {
           ? u.alternates
               .map(
                 (alt) =>
-                  `<xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`
+                  `<xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
               )
               .join("\n    ")
           : "";
+
         return `<url>
   <loc>${u.loc}</loc>
   ${altLinks}

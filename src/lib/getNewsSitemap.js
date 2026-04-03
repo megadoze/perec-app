@@ -1,5 +1,14 @@
 import { db, ref, get, child } from "@/lib/firebase";
 
+const siteUrl = "https://perec.news";
+
+const localizedUrl = (locale, path) => {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return locale === "ru"
+    ? `${siteUrl}${normalizedPath}`
+    : `${siteUrl}/${locale}${normalizedPath}`;
+};
+
 export async function getNewsSitemap() {
   const snapshot = await get(child(ref(db), "news"));
   const newsData = snapshot.exists() ? snapshot.val() : {};
@@ -20,9 +29,9 @@ export async function getNewsSitemap() {
     const pubDate = new Date(item.publishedAt).toISOString();
 
     if (ru?.title && ru?.slug) {
-      const ruUrl = `https://perec.news/ru/${category}/${ru.slug}`;
+      const ruUrl = localizedUrl("ru", `/${category}/${ru.slug}`);
       const enUrl = en?.slug
-        ? `https://perec.news/en/${category}/${en.slug}`
+        ? localizedUrl("en", `/${category}/${en.slug}`)
         : ruUrl;
 
       newsItems.push({
@@ -39,9 +48,9 @@ export async function getNewsSitemap() {
     }
 
     if (en?.title && en?.slug) {
-      const enUrl = `https://perec.news/en/${category}/${en.slug}`;
+      const enUrl = localizedUrl("en", `/${category}/${en.slug}`);
       const ruUrl = ru?.slug
-        ? `https://perec.news/ru/${category}/${ru.slug}`
+        ? localizedUrl("ru", `/${category}/${ru.slug}`)
         : enUrl;
 
       newsItems.push({
@@ -52,7 +61,7 @@ export async function getNewsSitemap() {
         alternates: [
           { hreflang: "en", href: enUrl },
           ...(ru?.slug ? [{ hreflang: "ru", href: ruUrl }] : []),
-          { hreflang: "x-default", href: enUrl },
+          { hreflang: "x-default", href: ruUrl },
         ],
       });
     }
@@ -60,12 +69,22 @@ export async function getNewsSitemap() {
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${newsItems
   .map((item) => {
     const name = item.lang === "en" ? "PEREC NEWS" : "ПЕРЕЦ NEWS";
+
+    const altLinks = item.alternates
+      .map(
+        (alt) =>
+          `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
+      )
+      .join("\n");
+
     return `  <url>
     <loc>${item.loc}</loc>
+${altLinks}
     <news:news>
       <news:publication>
         <news:name>${name}</news:name>
@@ -87,5 +106,6 @@ function escapeXml(str) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/\"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }

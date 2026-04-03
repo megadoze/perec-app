@@ -1,3 +1,4 @@
+// app/sitemap.xml/route.js
 import { getMainSitemap } from "@/lib/getMainSitemap";
 
 export async function GET() {

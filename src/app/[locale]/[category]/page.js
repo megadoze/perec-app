@@ -15,13 +15,24 @@ export async function generateMetadata({ params }) {
   const description = messages.categoryDescription?.[category] || "";
   const ogSiteName = messages.ogSiteName;
 
+  const baseUrl = "https://perec.news";
+  const path = locale === "ru" ? `/${category}` : `/${locale}/${category}`;
+  const canonical = `${baseUrl}${path}`;
+
   return {
     title: name,
     description,
+    alternates: {
+      canonical,
+      languages: {
+        ru: `${baseUrl}/${category}`,
+        en: `${baseUrl}/en/${category}`,
+      },
+    },
     openGraph: {
       title: name,
       description,
-      url: `https://perec.news/${category}`,
+      url: canonical,
       siteName: ogSiteName,
       type: "article",
       images: [
@@ -47,12 +58,14 @@ export async function generateMetadata({ params }) {
 export default async function CategoryPage({ params }) {
   const { category, locale } = await params;
 
-  const coockie = await cookies();
-  const cookieTheme = coockie.get("theme")?.value;
+  const cookieStore = await cookies();
+  const cookieTheme = cookieStore.get("theme")?.value;
+
   const fallbackTheme = (() => {
     const hour = new Date().getHours();
     return hour >= 20 || hour < 7 ? "dark" : "light";
   })();
+
   const theme =
     cookieTheme === "dark" || cookieTheme === "light"
       ? cookieTheme
@@ -60,6 +73,7 @@ export default async function CategoryPage({ params }) {
 
   const messages = (await import(`@/lang/${locale}/common.json`)).default;
   const title = messages.categoryName?.[category];
+
   if (!title) return notFound();
 
   const snapshot = await get(child(ref(db), "news"));

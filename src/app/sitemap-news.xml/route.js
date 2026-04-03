@@ -1,12 +1,12 @@
-import { getNewsSitemap } from "@/lib/getNewsSitemap"; // путь к твоей функции
+import { getNewsSitemap } from "@/lib/getNewsSitemap";
 
 export async function GET() {
   const xml = await getNewsSitemap();
 
   return new Response(xml, {
     headers: {
-      "Content-Type": "application/xml",
-      "Cache-Control": "public, max-age=300", // кэшируем на 5 минут
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
     },
   });
 }
