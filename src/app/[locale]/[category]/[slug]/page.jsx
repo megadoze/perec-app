@@ -1,3 +1,4 @@
+// app/[locale]/[category]/[slug]/page.js
 import { db, ref, get, child } from "@/lib/firebase";
 import { notFound } from "next/navigation";
 import NewsContent from "@/components/newsClient";
@@ -48,8 +49,10 @@ export async function generateMetadata({ params }) {
     };
   }
 
+
   const title = t.seoTitle || t.title;
   const description = t.seoDescription || t.subTitle;
+  
 
   const url = getArticleUrl(locale, news.category, t.slug);
 

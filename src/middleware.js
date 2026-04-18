@@ -11,19 +11,26 @@ export function middleware(req) {
   const { pathname } = req.nextUrl;
   const ua = req.headers.get("user-agent") || "";
 
-  // sitemap не трогаем
   if (pathname === "/sitemap.xml" || pathname === "/sitemap-news.xml") {
     return NextResponse.next();
   }
 
-  // Telegram rewrite для статей
-  if (
-    ua.includes("TelegramBot") &&
-    /^\/(ru|en)?\/?[^/]+\/[^/]+$/.test(pathname)
-  ) {
+  const isTelegram = /TelegramBot|Telegram/i.test(ua);
+
+  if (isTelegram) {
     const ogUrl = req.nextUrl.clone();
-    ogUrl.pathname = `/og${pathname}`;
-    return NextResponse.rewrite(ogUrl);
+
+    // EN: /en/category/slug
+    if (/^\/en\/[^/]+\/[^/]+$/.test(pathname)) {
+      ogUrl.pathname = `/og${pathname}`;
+      return NextResponse.rewrite(ogUrl);
+    }
+
+    // RU: /category/slug
+    if (/^\/[^/]+\/[^/]+$/.test(pathname)) {
+      ogUrl.pathname = `/og/ru${pathname}`;
+      return NextResponse.rewrite(ogUrl);
+    }
   }
 
   return intlMiddleware(req);

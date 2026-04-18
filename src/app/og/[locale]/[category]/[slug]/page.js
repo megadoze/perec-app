@@ -1,3 +1,4 @@
+// app/og/[locale]/[category]/[slug]/page.js
 import { db, ref, get, child } from "@/lib/firebase";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +49,10 @@ export default async function OGPage({ params }) {
         <meta property="og:site_name" content="PEREC.news" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
+        <meta
+          property="og:locale"
+          content={locale === "ru" ? "ru_RU" : "en_US"}
+        />
 
         {news.images?.[0]?.type === "video" && news.images?.[0]?.url && (
           <>
@@ -62,7 +67,6 @@ export default async function OGPage({ params }) {
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
-        <meta httpEquiv="refresh" content={`2;url=${canonicalUrl}`} />
       </head>
       <body>
         <p>{locale === "ru" ? "Перенаправляем..." : "Redirecting..."}</p>
@@ -97,7 +101,6 @@ function notFoundHtml(redirectUrl, locale = "ru") {
         />
         <meta property="og:type" content="article" />
         <meta property="og:url" content={redirectUrl} />
-        <meta httpEquiv="refresh" content={`2;url=${redirectUrl}`} />
       </head>
       <body>
         <p>
